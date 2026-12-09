@@ -1841,33 +1841,76 @@ async function saveMaterialEdit(event) {
 // ==========================================
 
 
-window.openModal = function(modalId) {
-    const modal = document.getElementById(modalId);
 
-    if (!modal) {
-        console.error('Không tìm thấy modal:', modalId);
+/* =========================================
+   QUẢN LÝ MODAL - BẢN SỬA ỔN ĐỊNH
+   Chỉ cho phép một cửa sổ mở tại một thời điểm
+========================================= */
+
+const APP_MODAL_IDS = [
+    'uploadModal',
+    'createQuestionModal',
+    'editMaterialModal',
+    'adminLoginModal',
+    'loginModal',
+    'registerModal',
+    'detailModal'
+];
+
+window.openModal = function(modalId) {
+    const target = document.getElementById(modalId);
+
+    if (!target || !APP_MODAL_IDS.includes(modalId)) {
+        console.error('Modal không tồn tại:', modalId);
         return;
     }
 
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-    modal.style.visibility = 'visible';
-    modal.style.opacity = '1';
-    modal.style.pointerEvents = 'auto';
-    modal.style.zIndex = '9999';
+    // Đóng tất cả modal khác
+    APP_MODAL_IDS.forEach(id => {
+        const item = document.getElementById(id);
+        if (!item) return;
+
+        item.classList.add('hidden');
+        item.style.display = 'none';
+        item.style.pointerEvents = 'none';
+        item.setAttribute('aria-hidden', 'true');
+    });
+
+    // Chỉ mở modal được chọn
+    target.classList.remove('hidden');
+    target.style.display = 'flex';
+    target.style.pointerEvents = 'auto';
+    target.style.visibility = 'visible';
+    target.style.zIndex = '10000';
+    target.setAttribute('aria-hidden', 'false');
+
+    document.body.style.overflow = 'hidden';
+
+    console.log('[MODAL] Đang mở:', modalId);
 };
 
 window.closeModal = function(modalId) {
     const modal = document.getElementById(modalId);
-
     if (!modal) return;
 
     modal.classList.add('hidden');
     modal.style.display = 'none';
+    modal.style.pointerEvents = 'none';
+    modal.style.zIndex = '';
+    modal.setAttribute('aria-hidden', 'true');
+
+    // Chỉ mở cuộn trang khi không còn modal nào
+    const anotherOpen = APP_MODAL_IDS.some(id => {
+        const item = document.getElementById(id);
+        return item && !item.classList.contains('hidden');
+    });
+
+    if (!anotherOpen) {
+        document.body.style.overflow = '';
+    }
+
+    console.log('[MODAL] Đã đóng:', modalId);
 };
-
-       
-
 
 function openMaterialById(materialId) {
     const material = (myUploadedMaterials || []).find(
