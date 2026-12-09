@@ -1408,12 +1408,12 @@
         }
 
         // Giữ tên hàm tương thích với logic cũ của website.
-        window.firebaseSaveMaterials = data => saveState("materials", data);
-        window.firebaseSaveConfessions = data => saveState("confessions", data);
-        window.firebaseLoadMaterials = callback => loadState("materials", callback);
-        window.firebaseLoadConfessions = callback => loadState("confessions", callback);
+        window.supabaseSaveMaterials = data => saveState("materials", data);
+        window.supabaseSaveConfessions = data => saveState("confessions", data);
+        window.supabaseLoadMaterials = callback => loadState("materials", callback);
+        window.supabaseLoadConfessions = callback => loadState("confessions", callback);
 
-        window.firebaseUploadFile = async (file, folder, itemId) => {
+        window.supabaseUploadFile = async (file, folder, itemId) => {
             if (!file) return null;
             const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
             const filePath = `${folder}/${itemId}/${Date.now()}_${safeName}`;
@@ -1426,7 +1426,7 @@
             return { url: publicData.publicUrl, path: data.path, name: file.name,
                 size: file.size, mimeType: file.type || "application/octet-stream" };
         };
-        window.firebaseDeleteFile = async filePath => {
+        window.supabaseDeleteFile = async filePath => {
             if (!filePath) return;
             const { error } = await supabase.storage.from(STORAGE_BUCKET).remove([filePath]);
             if (error) console.warn("Không thể xóa tệp Supabase Storage:", error);
@@ -1525,8 +1525,8 @@
         }
         window.addEventListener("supabase-ready", async () => {
             try {
-                await window.firebaseLoadMaterials(applyMaterialsData);
-                await window.firebaseLoadConfessions(applyConfessionsData);
+                await window.supabaseLoadMaterials(applyMaterialsData);
+                await window.supabaseLoadConfessions(applyConfessionsData);
             } catch (error) {
                 console.error("Không thể tải dữ liệu từ Supabase:", error);
                 window.dispatchEvent(new CustomEvent("supabase-data-error", { detail: error }));
@@ -1585,11 +1585,11 @@ async function updateMaterialStatus(materialId, nextStatus) {
         : 'Đã từ chối';
 
     try {
-        if (typeof window.firebaseSaveMaterials !== 'function') {
+        if (typeof window.supabaseSaveMaterials !== 'function') {
             throw new Error('Firebase chưa khởi tạo chức năng lưu học liệu.');
         }
 
-        await window.firebaseSaveMaterials(myUploadedMaterials);
+        await window.supabaseSaveMaterials(myUploadedMaterials);
 
         renderAdminDashboard();
         renderPublicMaterials();
@@ -1717,17 +1717,17 @@ async function saveMaterialEdit(event) {
     const oldCoverPath = oldMaterial.coverPath || '';
 
     try {
-        if (typeof window.firebaseUploadFile !== 'function') {
+        if (typeof window.supabaseUploadFile !== 'function') {
             throw new Error('Supabase Storage chưa được khởi tạo!');
         }
 
-        if (typeof window.firebaseSaveMaterials !== 'function') {
+        if (typeof window.supabaseSaveMaterials !== 'function') {
             throw new Error('Firebase Realtime Database chưa sẵn sàng!');
         }
 
         // Tải tệp học liệu mới nếu Admin đã chọn
         if (editMaterialFile) {
-            const uploaded = await window.firebaseUploadFile(
+            const uploaded = await window.supabaseUploadFile(
                 editMaterialFile,
                 'materials',
                 material.id
@@ -1742,7 +1742,7 @@ async function saveMaterialEdit(event) {
 
         // Tải ảnh bìa mới nếu Admin đã chọn
         if (editCoverFile) {
-            const uploadedCover = await window.firebaseUploadFile(
+            const uploadedCover = await window.supabaseUploadFile(
                 editCoverFile,
                 'covers',
                 material.id
@@ -1753,15 +1753,15 @@ async function saveMaterialEdit(event) {
         }
 
         // Lưu thông tin mới vào Database
-        await window.firebaseSaveMaterials(myUploadedMaterials);
+        await window.supabaseSaveMaterials(myUploadedMaterials);
 
         // Chỉ xóa tệp cũ sau khi lưu Database thành công
         if (editMaterialFile && oldFilePath) {
-            await window.firebaseDeleteFile(oldFilePath);
+            await window.supabaseDeleteFile(oldFilePath);
         }
 
         if (editCoverFile && oldCoverPath) {
-            await window.firebaseDeleteFile(oldCoverPath);
+            await window.supabaseDeleteFile(oldCoverPath);
         }
 
         renderAdminDashboard();
@@ -2283,15 +2283,15 @@ async function handleCreateQuestion(event) {
     }
     try {
         if (selectedFile) {
-            if (typeof window.firebaseUploadFile !== 'function')
+            if (typeof window.supabaseUploadFile !== 'function')
                 throw new Error('Supabase Storage chưa sẵn sàng.');
-            const uploaded = await window.firebaseUploadFile(selectedFile, 'confessions', newPost.id);
+            const uploaded = await window.supabaseUploadFile(selectedFile, 'confessions', newPost.id);
             newPost.fileUrl = uploaded.url;
             newPost.filePath = uploaded.path;
             if (selectedFile.type.startsWith('image/')) newPost.imageUrl = uploaded.url;
         }
         confessionPosts.unshift(newPost);
-        await window.firebaseSaveConfessions(confessionPosts);
+        await window.supabaseSaveConfessions(confessionPosts);
         renderConfessionPosts();
         event.target.reset();
         document.getElementById('newQImagePreview')?.classList.add('hidden');
@@ -2352,7 +2352,7 @@ async function reactToConfession(postId, reactionType) {
     renderConfessionPosts();
 
     try {
-        await window.firebaseSaveConfessions(confessionPosts);
+        await window.supabaseSaveConfessions(confessionPosts);
     } catch (error) {
         Object.assign(post, previousPost);
         renderConfessionPosts();
@@ -2399,7 +2399,7 @@ async function addConfessionComment(event, postId) {
 
     try {
         // Lưu danh sách bài viết và bình luận lên Supabase
-        await window.firebaseSaveConfessions(confessionPosts);
+        await window.supabaseSaveConfessions(confessionPosts);
 
         renderConfessionPosts();
 
@@ -2678,7 +2678,7 @@ async function addConfessionComment(event, postId) {
 
     try {
         // Lưu danh sách bài viết và bình luận lên Supabase
-        await window.firebaseSaveConfessions(confessionPosts);
+        await window.supabaseSaveConfessions(confessionPosts);
 
         renderConfessionPosts();
 
@@ -2815,17 +2815,17 @@ async function handleUpload(event) {
     }
 
     try {
-        if (typeof window.firebaseUploadFile !== 'function') {
+        if (typeof window.supabaseUploadFile !== 'function') {
             throw new Error('Supabase Storage chưa được khởi tạo.');
         }
 
-        if (typeof window.firebaseSaveMaterials !== 'function') {
+        if (typeof window.supabaseSaveMaterials !== 'function') {
             throw new Error('Firebase Realtime Database chưa sẵn sàng.');
         }
 
         // 1. Tải tệp học liệu lên Storage
         if (materialFile) {
-            const uploaded = await window.firebaseUploadFile(
+            const uploaded = await window.supabaseUploadFile(
                 materialFile,
                 'materials',
                 newMaterial.id
@@ -2840,7 +2840,7 @@ async function handleUpload(event) {
 
         // 2. Tải ảnh bìa lên Storage
         if (coverFile) {
-            const uploadedCover = await window.firebaseUploadFile(
+            const uploadedCover = await window.supabaseUploadFile(
                 coverFile,
                 'covers',
                 newMaterial.id
@@ -2853,7 +2853,7 @@ async function handleUpload(event) {
         // 3. Lưu thông tin vào Realtime Database
         myUploadedMaterials.unshift(newMaterial);
 
-        await window.firebaseSaveMaterials(myUploadedMaterials);
+        await window.supabaseSaveMaterials(myUploadedMaterials);
 
         hasUploaded = true;
 
