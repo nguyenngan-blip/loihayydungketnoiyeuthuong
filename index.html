@@ -1840,70 +1840,31 @@ async function saveMaterialEdit(event) {
 // QUẢN LÝ MODAL - FIX LỖI CHỒNG CỬA SỔ
 // ==========================================
 
+
 window.openModal = function(modalId) {
     const modal = document.getElementById(modalId);
 
     if (!modal) {
-        console.error("Không tìm thấy Modal:", modalId);
+        console.error('Không tìm thấy modal:', modalId);
         return;
     }
 
-    // Đóng toàn bộ modal khác trước khi mở modal mới
-    document.querySelectorAll('[id$="Modal"]').forEach(item => {
-        if (item !== modal) {
-            item.classList.add('hidden');
-            item.style.display = 'none';
-            item.style.visibility = 'hidden';
-            item.style.pointerEvents = 'none';
-            item.style.zIndex = '';
-        }
-    });
-
-    // Mở đúng modal được yêu cầu
     modal.classList.remove('hidden');
-
     modal.style.display = 'flex';
     modal.style.visibility = 'visible';
     modal.style.opacity = '1';
     modal.style.pointerEvents = 'auto';
-    modal.style.zIndex = '10000';
-
-    // Ngăn trang nền cuộn khi modal đang mở
-    document.body.style.overflow = 'hidden';
-
-    console.log("Đã mở modal:", modalId);
+    modal.style.zIndex = '9999';
 };
 
-
-// Đóng modal
 window.closeModal = function(modalId) {
     const modal = document.getElementById(modalId);
 
-    if (!modal) {
-        console.error("Không tìm thấy Modal cần đóng:", modalId);
-        return;
-    }
+    if (!modal) return;
 
     modal.classList.add('hidden');
     modal.style.display = 'none';
-    modal.style.visibility = 'hidden';
-    modal.style.pointerEvents = 'none';
-    modal.style.zIndex = '';
-
-    // Kiểm tra còn modal nào đang mở không
-    const remainingModal = Array.from(
-        document.querySelectorAll('[id$="Modal"]')
-    ).some(item => {
-        return !item.classList.contains('hidden');
-    });
-
-    if (!remainingModal) {
-        document.body.style.overflow = '';
-    }
-
-    console.log("Đã đóng modal:", modalId);
 };
-
 
        
 
