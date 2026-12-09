@@ -1834,15 +1834,31 @@ async function saveMaterialEdit(event) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function openModal(modalId) {
-            const m = document.getElementById(modalId);
-            if (m) m.classList.remove('hidden');
-        }
+       
+window.openModal = function(modalId) {
+    const modal = document.getElementById(modalId);
 
-        function closeModal(modalId) {
-            const m = document.getElementById(modalId);
-            if (m) m.classList.add('hidden');
-        }
+    if (!modal) {
+        console.error('Không tìm thấy modal:', modalId);
+        return;
+    }
+
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    modal.style.pointerEvents = 'auto';
+    modal.style.zIndex = '9999';
+};
+
+window.closeModal = function(modalId) {
+    const modal = document.getElementById(modalId);
+
+    if (!modal) return;
+
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+};
 
        
 
